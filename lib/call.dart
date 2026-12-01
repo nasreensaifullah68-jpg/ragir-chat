@@ -151,7 +151,7 @@ class CallService extends ChangeNotifier {
 
   Future<void> _makePc() async {
     _answerSet = false;
-    final pc = await createPeerConnection(iceConfig());
+    final pc = await createPeerConnection(await iceConfigAsync());
     _pc = pc;
     for (final t in _local!.getTracks()) {
       await pc.addTrack(t, _local!);
