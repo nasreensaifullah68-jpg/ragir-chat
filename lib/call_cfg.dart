@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:crypto/crypto.dart';
+import 'package:http/http.dart' as http;
 
 Map<String, dynamic> iceConfig() {
   const h = 'staticauth.openrelay.metered.ca';
@@ -29,6 +31,44 @@ Map<String, dynamic> iceConfig() {
     ],
     'sdpSemantics': 'unified-plan',
   };
+}
+
+List<dynamic>? _turnCache;
+DateTime _turnAt = DateTime(2000);
+
+// Firestore کے config/turn میں url لکھا ہو تو وہاں سے اپنے TURN سرور لیتا ہے
+Future<Map<String, dynamic>> iceConfigAsync() async {
+  final base = iceConfig();
+  try {
+    if (_turnCache == null ||
+        DateTime.now().difference(_turnAt).inMinutes > 20) {
+      final d = await FirebaseFirestore.instance
+          .collection('config')
+          .doc('turn')
+          .get();
+      final url = (d.data()?['url'] as String?) ?? '';
+      if (url.isNotEmpty) {
+        final r = await http
+            .get(Uri.parse(url))
+            .timeout(const Duration(seconds: 8));
+        final j = jsonDecode(r.body);
+        if (j is List && j.isNotEmpty) {
+          _turnCache = j;
+          _turnAt = DateTime.now();
+        }
+      }
+    }
+    if (_turnCache != null) {
+      final list = <dynamic>[
+        {
+          'urls': ['stun:stun.l.google.com:19302']
+        },
+        ..._turnCache!,
+      ];
+      return {'iceServers': list, 'sdpSemantics': 'unified-plan'};
+    }
+  } catch (_) {}
+  return base;
 }
 
 String candType(String c) {
