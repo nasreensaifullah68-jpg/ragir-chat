@@ -33,6 +33,7 @@ Map<String, dynamic> iceConfig() {
   };
 }
 
+String turnInfo = 'cfg?';
 List<dynamic>? _turnCache;
 DateTime _turnAt = DateTime(2000);
 
@@ -47,7 +48,25 @@ Future<Map<String, dynamic>> iceConfigAsync() async {
           .doc('turn')
           .get();
       final url = (d.data()?['url'] as String?) ?? '';
-      if (url.isNotEmpty) {
+      turnInfo = d.exists ? 'cfg1' : 'cfg0';
+      final host = (d.data()?['host'] as String?) ?? '';
+      final tu = (d.data()?['user'] as String?) ?? '';
+      final tp = (d.data()?['pass'] as String?) ?? '';
+      if (host.isNotEmpty && tu.isNotEmpty) {
+        turnInfo = 'cfg1 h${host.length} u${tu.length} p${tp.length}';
+        _turnCache = [
+          {
+            'urls': [
+              'turn:$host:3478?transport=udp',
+              'turn:$host:3478?transport=tcp',
+              'turns:$host:443?transport=tcp',
+            ],
+            'username': tu,
+            'credential': tp,
+          }
+        ];
+        _turnAt = DateTime.now();
+      } else if (url.isNotEmpty) {
         final r = await http
             .get(Uri.parse(url))
             .timeout(const Duration(seconds: 8));
@@ -67,7 +86,10 @@ Future<Map<String, dynamic>> iceConfigAsync() async {
       ];
       return {'iceServers': list, 'sdpSemantics': 'unified-plan'};
     }
-  } catch (_) {}
+  } catch (e) {
+    final m = e.toString();
+    turnInfo = 'ERR ${m.length > 60 ? m.substring(0, 60) : m}';
+  }
   return base;
 }
 
