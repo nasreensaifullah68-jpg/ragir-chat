@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'attach.dart';
 import 'avatar.dart';
 import 'chat_bubble.dart';
+import 'emoji_pad.dart';
 import 'call.dart';
 import 'camera.dart';
 import 'fontpref.dart';
@@ -278,7 +279,8 @@ class _ChatScreenState extends State<ChatScreen> {
                             child: Row(
                               children: [
                                 IconButton(
-                                  onPressed: () => soon(context),
+                                  onPressed: () =>
+                                      showEmojiPad(context, controller),
                                   icon: const Icon(Icons.emoji_emotions_outlined,
                                       color: Colors.black45, size: 23),
                                 ),
