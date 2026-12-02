@@ -57,6 +57,21 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> google() async {
+    setState(() => loading = true);
+    try {
+      final p = GoogleAuthProvider()
+        ..addScope('email')
+        ..setCustomParameters({'prompt': 'select_account'});
+      await FirebaseAuth.instance.signInWithProvider(p);
+    } on FirebaseAuthException catch (e) {
+      if (mounted && !e.code.contains('cancel')) showMsg(context, errText(e));
+    } catch (e) {
+      if (mounted) showMsg(context, 'خرابی: $e');
+    }
+    if (mounted) setState(() => loading = false);
+  }
+
   Future<void> submit(bool create) async {
     final email = cleanMail();
     if (email == null) {
@@ -132,7 +147,33 @@ class _LoginScreenState extends State<LoginScreen> {
                         const Text('اپنے جی میل سے داخل ہوں',
                             style: TextStyle(
                                 fontSize: 22, fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 54,
+                          child: OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.black87,
+                              side: const BorderSide(
+                                  color: Colors.black26, width: 1.5),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16)),
+                            ),
+                            onPressed: loading ? null : google,
+                            icon: const Text('G',
+                                style: TextStyle(
+                                    fontSize: 26,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF4285F4))),
+                            label: const Text('گوگل سے داخل ہوں',
+                                style: TextStyle(fontSize: 20)),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        const Text('یا جی میل اور پاسورڈ سے',
+                            style: TextStyle(
+                                fontSize: 15, color: Colors.black54)),
+                        const SizedBox(height: 10),
                         Directionality(
                           textDirection: TextDirection.ltr,
                           child: Column(
