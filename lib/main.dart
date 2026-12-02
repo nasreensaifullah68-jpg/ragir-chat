@@ -8,6 +8,7 @@ import 'filter.dart';
 import 'firebase_options.dart';
 import 'home.dart';
 import 'login.dart';
+import 'phone_card.dart';
 import 'keys.dart';
 import 'privacy_pick.dart';
 import 'push.dart';
@@ -189,7 +190,9 @@ class _NameScreenState extends State<NameScreen> {
               PrivacyChoice(
                   value: privacy,
                   onChanged: (v) => setState(() => privacy = v)),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
+              const PhoneCard(),
+              const SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,
                 height: 64,
