@@ -62,7 +62,7 @@ class CallService extends ChangeNotifier {
   }
 
   void _dbg(String st) {
-    ice = '$st h$_h s$_s r$_r ${_gotTrack ? "▶" : "–"}';
+    ice = '$st h$_h s$_s r$_r ${_gotTrack ? "▶" : "–"} $turnInfo';
     notifyListeners();
   }
 
