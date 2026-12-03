@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'avatar.dart';
 import 'chat.dart';
 import 'main.dart';
+import 'push.dart';
 import 'ui.dart';
 
 class FriendRequestsPage extends StatelessWidget {
@@ -16,6 +17,8 @@ class FriendRequestsPage extends StatelessWidget {
     final name = (d.data()['fromName'] as String?) ?? 'دوست';
     try {
       await d.reference.update({'status': 'accepted'});
+      PushService.notify(
+          from, 'req', 'دوستی منظور', 'آپ کی دوستی کی درخواست منظور ہو گئی');
       final ids = [me.uid, from]..sort();
       await FirebaseFirestore.instance
           .collection('chats')
