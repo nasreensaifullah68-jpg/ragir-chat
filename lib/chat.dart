@@ -174,7 +174,46 @@ class _ChatScreenState extends State<ChatScreen> {
           IconButton(
             tooltip: 'مزید',
             icon: const Icon(Icons.more_vert),
-            onPressed: () => soon(context),
+            onPressed: () => showModalBottomSheet(
+              context: context,
+              builder: (_) => SafeArea(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.text_fields, color: green),
+                      title: const Text('لکھائی کا سائز',
+                          style: TextStyle(fontSize: 19)),
+                      onTap: () {
+                        Navigator.pop(context);
+                        pickTypeSize(context);
+                      },
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.call, color: green),
+                      title: const Text('آواز کی کال',
+                          style: TextStyle(fontSize: 19)),
+                      onTap: () {
+                        Navigator.pop(context);
+                        CallService.instance
+                            .startCall(otherId, widget.otherName);
+                      },
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.videocam, color: green),
+                      title: const Text('ویڈیو کال',
+                          style: TextStyle(fontSize: 19)),
+                      onTap: () {
+                        Navigator.pop(context);
+                        CallService.instance.startCall(
+                            otherId, widget.otherName,
+                            video: true);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ],
       ),
