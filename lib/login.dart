@@ -87,6 +87,10 @@ class _LoginScreenState extends State<LoginScreen> {
       if (create) {
         await FirebaseAuth.instance
             .createUserWithEmailAndPassword(email: email, password: pass.text);
+        try {
+          await FirebaseAuth.instance.currentUser?.sendEmailVerification();
+          if (mounted) showMsg(context, 'تصدیق کا لنک آپ کے جی میل پر بھیجا ہے');
+        } catch (_) {}
       } else {
         await FirebaseAuth.instance
             .signInWithEmailAndPassword(email: email, password: pass.text);
