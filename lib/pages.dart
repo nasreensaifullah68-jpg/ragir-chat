@@ -4,6 +4,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'main.dart';
 import 'phone_card.dart';
+import 'policy.dart';
 import 'privacy_pick.dart';
 import 'ui.dart';
 
@@ -196,12 +197,18 @@ class PrivacyPage extends StatelessWidget {
     return _page('پرائیویسی اور سیکیورٹی', [
       _card([
         item(Icons.search,
-            'کوئی آپ کو صرف آپ کے پورے جی میل سے ڈھونڈ سکتا ہے۔ فہرست سب کو نہیں دکھتی۔'),
+            'آپ خود چنتے ہیں کہ کون آپ کو ڈھونڈ سکے: سب، صرف دوست، یا صرف آپ (اکاؤنٹ کی ترتیبات میں)۔'),
         item(Icons.lock, 'اپنا پاسورڈ کسی کو نہ بتائیں۔'),
         item(Icons.visibility_off,
             'فوٹو بھیجتے وقت "ایک بار دیکھیں" یا "صرف دیکھیں" چن سکتے ہیں۔'),
         item(Icons.devices,
             'فون بدلیں تو اسی جی میل اور پاسورڈ سے دوبارہ لاگ اِن کریں۔'),
+      ]),
+      _card([
+        _btn('پرائیویسی پالیسی پڑھیں', Icons.policy, () {
+          Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const PolicyPage()));
+        }),
       ]),
       _card([
         const Text('پاسورڈ بدلنا چاہتے ہیں؟',
