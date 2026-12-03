@@ -23,7 +23,12 @@ module.exports = async (req, res) => {
     const db = admin.firestore();
     const chatId = [me.uid, toUid].sort().join('_');
     const chat = await db.collection('chats').doc(chatId).get();
-    if (!chat.exists) {
+    let allowed = chat.exists;
+    if (!allowed) {
+      const fr = await db.collection('friendReqs').doc(chatId).get();
+      allowed = fr.exists;
+    }
+    if (!allowed) {
       return res.status(403).json({ ok: false, error: 'no chat' });
     }
     const user = await db.collection('users').doc(toUid).get();
@@ -53,3 +58,4 @@ module.exports = async (req, res) => {
     return res.status(500).json({ ok: false, error: String(e.message || e) });
   }
 };
+                      
