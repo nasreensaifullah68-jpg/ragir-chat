@@ -5,6 +5,7 @@ import 'avatar.dart';
 import 'cloud.dart';
 import 'fontpref.dart';
 import 'main.dart';
+import 'post_actions.dart';
 import 'ui.dart';
 
 String _when(Timestamp? t) {
@@ -228,6 +229,19 @@ class PostCard extends StatelessWidget {
                   icon: Icon(liked ? Icons.favorite : Icons.favorite_border,
                       color: liked ? Colors.red : Colors.black54),
                   label: Text('${likes.length}',
+                      style: const TextStyle(
+                          fontSize: 16, color: Colors.black87)),
+                ),
+                TextButton.icon(
+                  onPressed: () => showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    builder: (_) => CommentsSheet(
+                        postRef: doc.reference, isOwner: author == uid),
+                  ),
+                  icon: const Icon(Icons.chat_bubble_outline,
+                      color: Colors.black54),
+                  label: Text('${(d['commentCount'] as num?)?.toInt() ?? 0}',
                       style: const TextStyle(
                           fontSize: 16, color: Colors.black87)),
                 ),
