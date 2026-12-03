@@ -6,6 +6,7 @@ import 'channels.dart';
 import 'chat.dart';
 import 'chat_list.dart';
 import 'contact.dart';
+import 'feed.dart';
 import 'main.dart';
 import 'pages.dart';
 import 'people.dart';
@@ -342,7 +343,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ? ChannelsScreen(name: widget.name)
               : tab == 2
                   ? StatusScreen(name: widget.name)
-                  : MeTab(name: widget.name, onLogout: logout)),
+                  : tab == 4
+                      ? FeedScreen(name: widget.name)
+                      : MeTab(name: widget.name, onLogout: logout)),
       bottomNavigationBar: NavigationBar(
         height: 64,
         backgroundColor: Colors.white,
@@ -366,6 +369,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               icon: Icon(Icons.person_outline),
               selectedIcon: Icon(Icons.person, color: green),
               label: 'میں'),
+          NavigationDestination(
+              icon: Icon(Icons.dynamic_feed_outlined),
+              selectedIcon: Icon(Icons.dynamic_feed, color: green),
+              label: 'میڈیا'),
         ],
       ),
     );
