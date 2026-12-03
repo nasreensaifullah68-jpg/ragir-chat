@@ -5,6 +5,7 @@ import 'avatar.dart';
 import 'chat.dart';
 import 'keys.dart';
 import 'main.dart';
+import 'push.dart';
 
 typedef PersonDoc = QueryDocumentSnapshot<Map<String, dynamic>>;
 
@@ -71,6 +72,8 @@ Future<void> openChatWith(
           'participants': ids,
           'at': FieldValue.serverTimestamp(),
         });
+        PushService.notify(
+            other.id, 'req', 'دوستی کی درخواست', '$myName آپ سے دوستی چاہتا ہے');
         if (context.mounted) {
           showMsg(context, 'دوستی کی درخواست بھیج دی، منظوری کا انتظار کریں');
         }
