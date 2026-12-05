@@ -59,6 +59,8 @@ Future<Map<String, dynamic>> iceConfigAsync() async {
             'urls': [
               'turn:$host:3478?transport=udp',
               'turn:$host:3478?transport=tcp',
+              'turn:$host:80?transport=tcp',
+              'turn:$host:443?transport=tcp',
               'turns:$host:443?transport=tcp',
             ],
             'username': tu,
@@ -83,6 +85,8 @@ Future<Map<String, dynamic>> iceConfigAsync() async {
           'urls': ['stun:stun.l.google.com:19302']
         },
         ..._turnCache!,
+        // پچھلے مفت سرور بھی ساتھ رکھیں تاکہ ایک نہ چلے تو دوسرا چلے
+        ...(base['iceServers'] as List<dynamic>).skip(1),
       ];
       return {'iceServers': list, 'sdpSemantics': 'unified-plan'};
     }
