@@ -60,6 +60,7 @@ Future<void> showReactSheet(
   required bool mine,
   required String? current,
   String? text,
+  VoidCallback? onReport,
 }) {
   return showModalBottomSheet(
     context: context,
@@ -112,6 +113,15 @@ Future<void> showReactSheet(
               onTap: () {
                 Navigator.pop(ctx);
                 setReaction(context, ref, null);
+              },
+            ),
+          if (onReport != null)
+            ListTile(
+              leading: const Icon(Icons.flag, color: Colors.red),
+              title: const Text('رپورٹ کریں', style: TextStyle(fontSize: 19)),
+              onTap: () {
+                Navigator.pop(ctx);
+                onReport();
               },
             ),
           if (text != null && text.trim().isNotEmpty)
