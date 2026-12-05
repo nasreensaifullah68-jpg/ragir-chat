@@ -11,8 +11,10 @@ import 'camera.dart';
 import 'fontpref.dart';
 import 'main.dart';
 import 'media.dart';
+import 'chat_search.dart';
 import 'photo.dart';
 import 'push.dart';
+import 'report.dart';
 import 'react.dart';
 import 'ui.dart';
 
@@ -191,6 +193,17 @@ class _ChatScreenState extends State<ChatScreen> {
                       },
                     ),
                     ListTile(
+                      leading: const Icon(Icons.search, color: green),
+                      title: const Text('پیغاموں میں تلاش',
+                          style: TextStyle(fontSize: 19)),
+                      onTap: () {
+                        Navigator.pop(context);
+                        Navigator.of(context).push(MaterialPageRoute(
+                            builder: (_) =>
+                                ChatSearchPage(chatId: widget.chatId)));
+                      },
+                    ),
+                    ListTile(
                       leading: const Icon(Icons.call, color: green),
                       title: const Text('آواز کی کال',
                           style: TextStyle(fontSize: 19)),
@@ -274,6 +287,14 @@ class _ChatScreenState extends State<ChatScreen> {
                           onLongPress: () => showReactSheet(context,
                               ref: docs[i].reference,
                               mine: mine,
+                              onReport: mine
+                                  ? null
+                                  : () => reportChatMsg(context,
+                                      chatId: widget.chatId,
+                                      accusedId: otherId,
+                                      accusedName: widget.otherName,
+                                      msgId: docs[i].id,
+                                      m: m),
                               text: m['text'] as String?,
                               current: (m['reactions']
                                   as Map<String, dynamic>?)?[me.uid] as String?),
