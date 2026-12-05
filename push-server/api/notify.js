@@ -16,6 +16,37 @@ module.exports = async (req, res) => {
     const idToken = (req.headers.authorization || '').replace('Bearer ', '');
     const me = await admin.auth().verifyIdToken(idToken);
     const b = req.body || {};
+    if (b.groupId) {
+      const db0 = admin.firestore();
+      const g = await db0.collection('groups').doc(String(b.groupId)).get();
+      const members = g.exists ? g.data().members || [] : [];
+      if (!members.includes(me.uid)) {
+        return res.status(403).json({ ok: false, error: 'not a member' });
+      }
+      const others = members.filter((x) => x !== me.uid);
+      const docs = await Promise.all(
+        others.map((u) => db0.collection('users').doc(u).get())
+      );
+      const tokens = docs
+        .map((d) => (d.exists ? d.data().fcm : null))
+        .filter((t) => !!t);
+      if (!tokens.length) {
+        return res.status(200).json({ ok: false, reason: 'no-token' });
+      }
+      await admin.messaging().sendEachForMulticast({
+        tokens,
+        notification: {
+          title: String(b.title || 'Rahgeer Chat').slice(0, 80),
+          body: String(b.body || '').slice(0, 200),
+        },
+        data: { kind: 'msg', fromUid: me.uid },
+        android: {
+          priority: 'high',
+          notification: { channelId: 'messages', sound: 'default' },
+        },
+      });
+      return res.status(200).json({ ok: true, sent: tokens.length });
+    }
     const toUid = String(b.toUid || '');
     if (!toUid || toUid === me.uid) {
       return res.status(400).json({ ok: false, error: 'bad toUid' });
