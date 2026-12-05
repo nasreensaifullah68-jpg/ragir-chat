@@ -112,7 +112,10 @@ class PeopleResults extends StatelessWidget {
                   radius: 22),
               title: Text((d.data()['name'] as String?) ?? '',
                   style: const TextStyle(fontSize: 19)),
-              subtitle: Text((d.data()['email'] as String?) ?? '',
+              subtitle: Text(
+                  ((d.data()['bio'] as String?) ?? '').isNotEmpty
+                      ? (d.data()['bio'] as String)
+                      : ((d.data()['email'] as String?) ?? ''),
                   style: const TextStyle(fontSize: 13)),
               trailing: const Icon(Icons.chat, color: green),
               onTap: () => onTap(d),
