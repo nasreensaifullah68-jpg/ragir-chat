@@ -356,24 +356,29 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         indicatorColor: const Color(0xFFD6F5E5),
         selectedIndex: tab,
         onDestinationSelected: (i) => setState(() => tab = i),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-              icon: Icon(Icons.chat_bubble_outline),
-              selectedIcon: Icon(Icons.chat_bubble, color: green),
+              icon: ValueListenableBuilder<int>(
+                  valueListenable: unreadTotal,
+                  builder: (_, n, __) => Badge(
+                      isLabelVisible: n > 0,
+                      label: Text(n > 99 ? '99' : '$n'),
+                      child: const Icon(Icons.chat_bubble_outline))),
+              selectedIcon: const Icon(Icons.chat_bubble, color: green),
               label: 'چیٹس'),
-          NavigationDestination(
+          const NavigationDestination(
               icon: Icon(Icons.campaign_outlined),
               selectedIcon: Icon(Icons.campaign, color: green),
               label: 'چینلز'),
-          NavigationDestination(
+          const NavigationDestination(
               icon: Icon(Icons.circle_outlined),
               selectedIcon: Icon(Icons.circle, color: green),
               label: 'اسٹیٹس'),
-          NavigationDestination(
+          const NavigationDestination(
               icon: Icon(Icons.person_outline),
               selectedIcon: Icon(Icons.person, color: green),
               label: 'میں'),
-          NavigationDestination(
+          const NavigationDestination(
               icon: Icon(Icons.dynamic_feed_outlined),
               selectedIcon: Icon(Icons.dynamic_feed, color: green),
               label: 'میڈیا'),
