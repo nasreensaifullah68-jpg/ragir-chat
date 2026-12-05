@@ -16,6 +16,7 @@ import 'qr_page.dart';
 import 'me.dart';
 import 'settings.dart';
 import 'status.dart';
+import 'update.dart';
 import 'ui.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -320,6 +321,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const AdminPage()));
               }),
+            drawerItem(Icons.system_update, 'ایپ اپڈیٹ', () {
+              Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const UpdatePage()));
+            }),
             drawerItem(Icons.settings, 'سیٹنگز', openSettings),
             drawerItem(Icons.dark_mode, 'ڈارک موڈ', () => soon(context)),
             drawerItem(Icons.info, 'ایپ کے بارے میں', () {
