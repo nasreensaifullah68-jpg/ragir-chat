@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'group.dart';
 import 'main.dart';
 import 'push.dart';
 import 'qr_page.dart';
@@ -103,7 +104,13 @@ class _ContactScreenState extends State<ContactScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          action(Icons.group_add, const Color(0xFF1E88E5), 'نیا گروپ بنائیں'),
+          action(Icons.group_add, const Color(0xFF1E88E5), 'نیا گروپ بنائیں', () {
+            Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => CreateGroupPage(
+                    myName: PushService.myName.isEmpty
+                        ? 'میں'
+                        : PushService.myName)));
+          }),
           action(Icons.campaign, const Color(0xFF1E88E5), 'نیا چینل بنائیں'),
           action(Icons.qr_code_scanner, const Color(0xFF1E88E5),
               'QR کوڈ سے اسکین کریں', () {
