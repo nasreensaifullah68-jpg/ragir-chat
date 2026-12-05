@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'main.dart';
 import 'ui.dart';
 
 class PolicyPage extends StatelessWidget {
