@@ -3,6 +3,7 @@ import 'fontpref.dart';
 import 'main.dart';
 import 'pages.dart';
 import 'ui.dart';
+import 'update.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -95,6 +96,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
           ),
+          item(Icons.system_update, const Color(0xFF00897B), 'ایپ اپڈیٹ', const UpdatePage()),
           item(Icons.info, const Color(0xFF1E88E5), 'ایپ کے بارے میں', const AboutPage()),
         ],
       ),
