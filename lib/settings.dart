@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'bio.dart';
 import 'fontpref.dart';
 import 'main.dart';
 import 'pages.dart';
@@ -96,6 +97,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
           ),
+          item(Icons.edit_note, const Color(0xFF8E24AA), 'میرا حال (بایو)', const BioPage()),
           item(Icons.system_update, const Color(0xFF00897B), 'ایپ اپڈیٹ', const UpdatePage()),
           item(Icons.info, const Color(0xFF1E88E5), 'ایپ کے بارے میں', const AboutPage()),
         ],
