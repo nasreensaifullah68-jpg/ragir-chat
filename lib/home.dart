@@ -7,6 +7,7 @@ import 'chat.dart';
 import 'chat_list.dart';
 import 'contact.dart';
 import 'feed.dart';
+import 'admin.dart';
 import 'group.dart';
 import 'main.dart';
 import 'pages.dart';
@@ -30,6 +31,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int tab = 0;
   int filter = 0;
   bool searching = false;
+  bool isAdminUser = false;
   final search = TextEditingController();
   final searchFocus = FocusNode();
 
@@ -58,6 +60,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     setOnline(true);
     startTimer();
+    checkAdmin().then((v) {
+      if (mounted && v) setState(() => isAdminUser = true);
+    });
   }
 
   @override
@@ -310,6 +315,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) => QrPage(myName: widget.name)));
             }),
+            if (isAdminUser)
+              drawerItem(Icons.admin_panel_settings, 'ایڈمن', () {
+                Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AdminPage()));
+              }),
             drawerItem(Icons.settings, 'سیٹنگز', openSettings),
             drawerItem(Icons.dark_mode, 'ڈارک موڈ', () => soon(context)),
             drawerItem(Icons.info, 'ایپ کے بارے میں', () {
