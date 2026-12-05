@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'camera.dart';
 import 'fontpref.dart';
 import 'group_info.dart';
 import 'main.dart';
@@ -70,6 +72,61 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
               ? 'پیغام نہیں گیا: آپ گروپ میں نہیں ہیں یا آپ پر پابندی ہے'
               : 'پیغام نہیں گیا');
     }
+  }
+
+  bool sending = false;
+
+  Future<void> sendPhoto(ImageSource src) async {
+    if (sending) return;
+    setState(() => sending = true);
+    try {
+      final url = await pickAndUploadFrom(src);
+      if (url != null) {
+        await ref.collection('messages').add({
+          'text': '',
+          'imageUrl': url,
+          'senderId': me.uid,
+          'senderName': widget.myName,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+        await ref.update({
+          'lastMessage': '${widget.myName}: 📷 فوٹو',
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      }
+    } catch (_) {
+      if (mounted) showMsg(context, 'فوٹو نہیں گئی');
+    }
+    if (mounted) setState(() => sending = false);
+  }
+
+  void photoMenu() {
+    showModalBottomSheet(
+      context: context,
+      builder: (sheet) => SafeArea(
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library, color: green),
+              title: const Text('گیلری سے فوٹو'),
+              onTap: () {
+                Navigator.pop(sheet);
+                sendPhoto(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera, color: green),
+              title: const Text('کیمرے سے فوٹو'),
+              onTap: () {
+                Navigator.pop(sheet);
+                sendPhoto(ImageSource.camera);
+              },
+            ),
+          ]),
+        ),
+      ),
+    );
   }
 
   Future<void> report(String msgId, Map<String, dynamic> m) async {
@@ -220,8 +277,36 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                                           fontSize: 13,
                                           fontWeight: FontWeight.bold,
                                           color: green)),
-                                Text((m['text'] as String?) ?? '',
-                                    style: TextStyle(fontSize: sz)),
+                                if ((m['imageUrl'] as String?) != null)
+                                  GestureDetector(
+                                    onTap: () => Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                            builder: (_) => Scaffold(
+                                                  backgroundColor: Colors.black,
+                                                  appBar: AppBar(
+                                                      backgroundColor:
+                                                          Colors.black,
+                                                      foregroundColor:
+                                                          Colors.white),
+                                                  body: Center(
+                                                      child: InteractiveViewer(
+                                                          child: Image.network(
+                                                              m['imageUrl']
+                                                                  as String))),
+                                                ))),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: Image.network(
+                                          m['imageUrl'] as String,
+                                          width: 220,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, __, ___) =>
+                                              const Text('فوٹو نہیں کھل سکی')),
+                                    ),
+                                  ),
+                                if (((m['text'] as String?) ?? '').isNotEmpty)
+                                  Text((m['text'] as String?) ?? '',
+                                      style: TextStyle(fontSize: sz)),
                               ]),
                         ),
                       ),
@@ -236,6 +321,10 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
           child: Padding(
             padding: const EdgeInsets.all(8),
             child: Row(children: [
+              IconButton(
+                  onPressed: sending ? null : photoMenu,
+                  icon: Icon(sending ? Icons.hourglass_top : Icons.photo,
+                      color: green)),
               Expanded(
                 child: TextField(
                   controller: ctl,
