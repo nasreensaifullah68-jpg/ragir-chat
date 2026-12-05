@@ -34,6 +34,7 @@ class ChatList extends StatefulWidget {
 
 class _ChatListState extends State<ChatList> {
   Set<String> favs = {};
+  Map<String, int> hid = {};
 
   @override
   void initState() {
@@ -45,7 +46,15 @@ class _ChatListState extends State<ChatList> {
     try {
       final p = await SharedPreferences.getInstance();
       if (!mounted) return;
-      setState(() => favs = (p.getStringList('fav') ?? []).toSet());
+      final h = <String, int>{};
+      for (final e in (p.getStringList('hid') ?? [])) {
+        final i = e.lastIndexOf('|');
+        if (i > 0) h[e.substring(0, i)] = int.tryParse(e.substring(i + 1)) ?? 0;
+      }
+      setState(() {
+        favs = (p.getStringList('fav') ?? []).toSet();
+        hid = h;
+      });
     } catch (_) {}
   }
 
@@ -59,6 +68,49 @@ class _ChatListState extends State<ChatList> {
       final p = await SharedPreferences.getInstance();
       await p.setStringList('fav', favs.toList());
     } catch (_) {}
+  }
+
+  // چیٹ لسٹ سے ہٹانا (نیا پیغام آنے پر دوبارہ دکھے گی)
+  Future<void> hideChat(String id, Timestamp? upd) async {
+    final ms = upd?.millisecondsSinceEpoch ?? 0;
+    setState(() => hid[id] = ms);
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.setStringList(
+          'hid', hid.entries.map((e) => '${e.key}|${e.value}').toList());
+    } catch (_) {}
+  }
+
+  void chatMenu(_Row r, Timestamp? upd) {
+    showModalBottomSheet(
+      context: context,
+      builder: (sheet) => SafeArea(
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ListTile(
+              leading: const Icon(Icons.star, color: gold),
+              title: Text(favs.contains(r.id)
+                  ? 'پسندیدہ سے ہٹائیں'
+                  : 'پسندیدہ میں ڈالیں'),
+              onTap: () {
+                Navigator.pop(sheet);
+                toggleFav(r.id);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.visibility_off),
+              title: const Text('چیٹ لسٹ سے ہٹائیں'),
+              subtitle: const Text('نیا پیغام آنے پر دوبارہ دکھے گی'),
+              onTap: () {
+                Navigator.pop(sheet);
+                hideChat(r.id, upd);
+              },
+            ),
+          ]),
+        ),
+      ),
+    );
   }
 
   String timeText(Timestamp? ts) {
@@ -116,6 +168,9 @@ class _ChatListState extends State<ChatList> {
           final otherId = ids.firstWhere((x) => x != widget.myId, orElse: () => widget.myId);
           final otherName = (names[otherId] as String?) ?? 'نامعلوم';
           if (widget.query.isNotEmpty && !otherName.contains(widget.query)) continue;
+          final hms = hid[doc.id];
+          final ums = (d['updatedAt'] as Timestamp?)?.millisecondsSinceEpoch ?? 0;
+          if (hms != null && ums <= hms) continue;
           rows.add(_Row(doc.id, otherId, otherName, d));
         }
         if (widget.filter == 3) rows.removeWhere((r) => !favs.contains(r.id));
@@ -186,7 +241,7 @@ class _ChatListState extends State<ChatList> {
                     ),
                 ],
               ),
-              onLongPress: () => toggleFav(r.id),
+              onLongPress: () => chatMenu(r, upd),
               subtitle: Text(last,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
