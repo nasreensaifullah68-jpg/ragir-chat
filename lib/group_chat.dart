@@ -6,6 +6,9 @@ import 'camera.dart';
 import 'fontpref.dart';
 import 'group_info.dart';
 import 'main.dart';
+import 'media.dart';
+import 'push.dart';
+import 'report.dart';
 
 // گالی وغیرہ کی سادہ پہچان (اصل فیصلہ ایڈمن کرتا ہے)
 const _badWords = [
@@ -63,6 +66,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
         'lastMessage': '${widget.myName}: $t',
         'updatedAt': FieldValue.serverTimestamp(),
       });
+      notifyGroup('${widget.myName}: $t');
     } catch (e) {
       if (!mounted) return;
       final s = e.toString();
@@ -75,6 +79,49 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
   }
 
   bool sending = false;
+  bool recording = false;
+  List<String> adminIds = [];
+
+  @override
+  void initState() {
+    super.initState();
+    ref.get().then((s) {
+      if (!mounted) return;
+      setState(() => adminIds = List<String>.from(s.data()?['admins'] ?? []));
+    }).catchError((_) {});
+  }
+
+  void notifyGroup(String body) {
+    PushService.notifyGroup(widget.groupId, widget.name, body);
+  }
+
+  Future<void> sendVoice(String path, int secs) async {
+    setState(() {
+      recording = false;
+      sending = true;
+    });
+    try {
+      final url = await uploadAudio(path);
+      if (url != null) {
+        await ref.collection('messages').add({
+          'text': '',
+          'audioUrl': url,
+          'audioSecs': secs,
+          'senderId': me.uid,
+          'senderName': widget.myName,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+        await ref.update({
+          'lastMessage': '${widget.myName}: 🎤 آواز',
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+        notifyGroup('${widget.myName}: 🎤 آواز');
+      }
+    } catch (_) {
+      if (mounted) showMsg(context, 'آواز نہیں گئی');
+    }
+    if (mounted) setState(() => sending = false);
+  }
 
   Future<void> sendPhoto(ImageSource src) async {
     if (sending) return;
@@ -93,6 +140,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
           'lastMessage': '${widget.myName}: 📷 فوٹو',
           'updatedAt': FieldValue.serverTimestamp(),
         });
+        notifyGroup('${widget.myName}: 📷 فوٹو');
       }
     } catch (_) {
       if (mounted) showMsg(context, 'فوٹو نہیں گئی');
@@ -129,39 +177,27 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
     );
   }
 
+  // رپورٹ صرف اسی گروپ کے ایڈمن کو جاتی ہے
   Future<void> report(String msgId, Map<String, dynamic> m) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('رپورٹ کریں؟'),
-        content: const Text('یہ پیغام ایڈمن کو بھیجا جائے گا۔'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('نہیں')),
-          TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('رپورٹ')),
-        ],
-      ),
-    );
-    if (ok != true) return;
+    final why = await askReason(context);
+    if (why == null) return;
     final text = (m['text'] as String?) ?? '';
     try {
-      await FirebaseFirestore.instance.collection('reports').add({
+      await ref.collection('reports').add({
         'reporter': me.uid,
         'reporterName': widget.myName,
         'accused': m['senderId'],
         'accusedName': m['senderName'] ?? '',
         'text': text,
-        'groupId': widget.groupId,
-        'groupName': widget.name,
+        'imageUrl': m['imageUrl'],
+        'audioUrl': m['audioUrl'],
+        'reason': why,
         'msgId': msgId,
         'flag': looksBad(text),
         'status': 'open',
         'at': FieldValue.serverTimestamp(),
       });
-      if (mounted) showMsg(context, 'رپورٹ ایڈمن کو بھیج دی گئی');
+      if (mounted) showMsg(context, 'رپورٹ گروپ کے ایڈمن کو بھیج دی گئی');
     } catch (_) {
       if (mounted) showMsg(context, 'رپورٹ نہیں جا سکی');
     }
@@ -184,15 +220,17 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                   report(id, m);
                 },
               ),
-            if (mine)
+            if (mine || adminIds.contains(me.uid))
               ListTile(
                 leading: const Icon(Icons.delete),
-                title: const Text('پیغام حذف کریں'),
+                title: Text(mine ? 'پیغام حذف کریں' : 'پیغام حذف کریں (ایڈمن)'),
                 onTap: () async {
                   Navigator.pop(context);
                   try {
                     await ref.collection('messages').doc(id).delete();
-                  } catch (_) {}
+                  } catch (_) {
+                    if (mounted) showMsg(context, 'حذف نہیں ہو سکا');
+                  }
                 },
               ),
           ]),
@@ -304,6 +342,11 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                                               const Text('فوٹو نہیں کھل سکی')),
                                     ),
                                   ),
+                                if ((m['audioUrl'] as String?) != null)
+                                  VoiceBubble(
+                                      url: m['audioUrl'] as String,
+                                      secs: ((m['audioSecs'] as num?) ?? 0)
+                                          .toInt()),
                                 if (((m['text'] as String?) ?? '').isNotEmpty)
                                   Text((m['text'] as String?) ?? '',
                                       style: TextStyle(fontSize: sz)),
@@ -320,11 +363,19 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(8),
-            child: Row(children: [
+            child: recording
+                ? RecorderBar(
+                    onSend: sendVoice,
+                    onCancel: () => setState(() => recording = false))
+                : Row(children: [
               IconButton(
                   onPressed: sending ? null : photoMenu,
                   icon: Icon(sending ? Icons.hourglass_top : Icons.photo,
                       color: green)),
+              IconButton(
+                  onPressed:
+                      sending ? null : () => setState(() => recording = true),
+                  icon: const Icon(Icons.mic, color: green)),
               Expanded(
                 child: TextField(
                   controller: ctl,
