@@ -71,6 +71,7 @@ class _ChatScreenState extends State<ChatScreen> {
     try {
       await chatRef.update({
         'lastRead.${me.uid}': FieldValue.serverTimestamp(),
+        'unread.${me.uid}': 0,
       });
     } catch (_) {}
   }
