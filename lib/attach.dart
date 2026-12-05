@@ -178,7 +178,11 @@ Future<void> postMsg(DocumentReference<Map<String, dynamic>> chatRef,
     'senderId': uid,
     'createdAt': FieldValue.serverTimestamp(),
   });
+  final parts = chatRef.id.split('_');
+  final other = parts.firstWhere((x) => x != uid, orElse: () => '');
   await chatRef.update({
+    if (other.isNotEmpty) 'unread.$other': FieldValue.increment(1),
+    'unread.$uid': 0,
     'lastMessage': last,
     'lastSenderId': uid,
     'updatedAt': FieldValue.serverTimestamp(),
