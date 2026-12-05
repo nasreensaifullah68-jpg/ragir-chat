@@ -48,7 +48,7 @@ jobs:
           );
           EOF
 
-      - run: flutter pub add record audioplayers gal:^2.0.0 video_player flutter_webrtc file_picker geolocator url_launcher google_fonts flutter_tts camera shared_preferences crypto firebase_messaging http && flutter pub get
+      - run: flutter pub add record audioplayers gal:^2.0.0 video_player flutter_webrtc file_picker geolocator url_launcher google_fonts flutter_tts camera shared_preferences crypto firebase_messaging http qr_flutter:^4.1.0 mobile_scanner:^7.3.0 && flutter pub get
 
       - name: Enlarge icon logo
         continue-on-error: true
@@ -133,3 +133,4 @@ jobs:
           tag_name: v${{ github.run_number }}
           name: Ragir Chat v${{ github.run_number }}
           files: build/app/outputs/flutter-apk/Rahgeer-Chat.apk
+          
