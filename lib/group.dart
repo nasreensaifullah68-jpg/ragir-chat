@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'fontpref.dart';
+import 'group_chat.dart';
 import 'main.dart';
 
 // نیا گروپ بنانا: اپنی چیٹس والے لوگوں میں سے چنیں
@@ -70,6 +70,9 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
         'name': name,
         'owner': me,
         'members': ids,
+        'admins': [me],
+        'memberAdd': 'all',
+        'linkOn': true,
         'names': {me: widget.myName, for (final p in picked) p: people[p]},
         'lastMessage': '',
         'updatedAt': FieldValue.serverTimestamp(),
@@ -173,6 +176,15 @@ class GroupList extends StatelessWidget {
         onTap: () => Navigator.of(context).push(MaterialPageRoute(
             builder: (_) => CreateGroupPage(myName: myName))),
       ),
+      ListTile(
+        tileColor: Colors.white,
+        leading: const CircleAvatar(
+            backgroundColor: Color(0xFF1E88E5),
+            child: Icon(Icons.link, color: Colors.white)),
+        title: const Text('لنک سے گروپ میں شامل ہوں',
+            style: TextStyle(fontSize: 18)),
+        onTap: () => joinByLink(context, myName),
+      ),
       const Divider(height: 1),
       Expanded(
         child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
@@ -233,147 +245,60 @@ class GroupList extends StatelessWidget {
   }
 }
 
-// گروپ کی چیٹ (ابھی صرف لکھے ہوئے پیغام)
-class GroupChatScreen extends StatefulWidget {
-  final String groupId;
-  final String name;
-  final String myName;
-  const GroupChatScreen(
-      {super.key,
-      required this.groupId,
-      required this.name,
-      required this.myName});
 
-  @override
-  State<GroupChatScreen> createState() => _GroupChatScreenState();
-}
-
-class _GroupChatScreenState extends State<GroupChatScreen> {
-  final ctl = TextEditingController();
-  final me = FirebaseAuth.instance.currentUser!;
-
-  DocumentReference<Map<String, dynamic>> get ref =>
-      FirebaseFirestore.instance.collection('groups').doc(widget.groupId);
-
-  @override
-  void dispose() {
-    ctl.dispose();
-    super.dispose();
+// لنک پیسٹ کر کے گروپ میں شامل ہونا
+Future<void> joinByLink(BuildContext context, String myName) async {
+  final c = TextEditingController();
+  final raw = await showDialog<String>(
+    context: context,
+    builder: (_) => AlertDialog(
+      title: const Text('گروپ کا لنک پیسٹ کریں'),
+      content: TextField(
+          controller: c,
+          textDirection: TextDirection.ltr,
+          decoration: const InputDecoration(hintText: 'ragirgroup:...')),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context), child: const Text('رد')),
+        TextButton(
+            onPressed: () => Navigator.pop(context, c.text),
+            child: const Text('شامل ہوں')),
+      ],
+    ),
+  );
+  if (raw == null || !context.mounted) return;
+  var id = raw.trim();
+  if (id.startsWith('ragirgroup:')) id = id.substring(11);
+  if (id.isEmpty || id.contains('/')) {
+    showMsg(context, 'لنک درست نہیں');
+    return;
   }
-
-  Future<void> send() async {
-    final t = ctl.text.trim();
-    if (t.isEmpty) return;
-    ctl.clear();
-    try {
-      await ref.collection('messages').add({
-        'text': t,
-        'senderId': me.uid,
-        'senderName': widget.myName,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-      await ref.update({
-        'lastMessage': '${widget.myName}: $t',
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-    } catch (e) {
-      if (mounted) showMsg(context, 'پیغام نہیں گیا: $e');
+  final me = FirebaseAuth.instance.currentUser!.uid;
+  try {
+    final ref = FirebaseFirestore.instance.collection('groups').doc(id);
+    final g = await ref.get();
+    if (!g.exists) {
+      if (context.mounted) showMsg(context, 'یہ گروپ نہیں ملا');
+      return;
     }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: softBg,
-      appBar: AppBar(
-          backgroundColor: green,
-          foregroundColor: Colors.white,
-          title: Text(widget.name)),
-      body: Column(children: [
-        Expanded(
-          child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-            stream: ref
-                .collection('messages')
-                .orderBy('createdAt', descending: true)
-                .limit(200)
-                .snapshots(),
-            builder: (context, snap) {
-              if (!snap.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              final docs = snap.data!.docs;
-              return ValueListenableBuilder<double>(
-                valueListenable: typeSize,
-                builder: (_, sz, __) => ListView.builder(
-                  reverse: true,
-                  padding: const EdgeInsets.all(10),
-                  itemCount: docs.length,
-                  itemBuilder: (_, i) {
-                    final m = docs[i].data();
-                    final mine = m['senderId'] == me.uid;
-                    return Align(
-                      alignment:
-                          mine ? Alignment.centerLeft : Alignment.centerRight,
-                      child: Container(
-                        margin: const EdgeInsets.symmetric(vertical: 3),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
-                        constraints: BoxConstraints(
-                            maxWidth: MediaQuery.of(context).size.width * 0.78),
-                        decoration: BoxDecoration(
-                            color: mine
-                                ? const Color(0xFFD6F5E5)
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(12)),
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (!mine)
-                                Text((m['senderName'] as String?) ?? '',
-                                    style: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.bold,
-                                        color: green)),
-                              Text((m['text'] as String?) ?? '',
-                                  style: TextStyle(fontSize: sz)),
-                            ]),
-                      ),
-                    );
-                  },
-                ),
-              );
-            },
-          ),
-        ),
-        SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Row(children: [
-              Expanded(
-                child: TextField(
-                  controller: ctl,
-                  minLines: 1,
-                  maxLines: 4,
-                  decoration: InputDecoration(
-                      hintText: 'پیغام لکھیں',
-                      isDense: true,
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(22))),
-                ),
-              ),
-              const SizedBox(width: 6),
-              CircleAvatar(
-                backgroundColor: green,
-                child: IconButton(
-                    onPressed: send,
-                    icon: const Icon(Icons.send, color: Colors.white, size: 20)),
-              ),
-            ]),
-          ),
-        ),
-      ]),
-    );
+    final members = List<String>.from(g.data()?['members'] ?? []);
+    if (!members.contains(me)) {
+      if (g.data()?['linkOn'] == false) {
+        if (context.mounted) showMsg(context, 'اس گروپ کا لنک بند ہے');
+        return;
+      }
+      await ref.update({
+        'members': FieldValue.arrayUnion([me]),
+        'names.$me': myName,
+      });
+    }
+    if (!context.mounted) return;
+    Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => GroupChatScreen(
+            groupId: id,
+            name: (g.data()?['name'] as String?) ?? '',
+            myName: myName)));
+  } catch (e) {
+    if (context.mounted) showMsg(context, 'شامل نہیں ہو سکے');
   }
 }
