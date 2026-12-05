@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'fontpref.dart';
 import 'main.dart';
+import 'pages.dart';
 import 'ui.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -12,7 +14,8 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool dark = false;
 
-  Widget item(IconData icon, Color color, String text) {
+  Widget item(IconData icon, Color color, String text, Widget? page,
+      {VoidCallback? run}) {
     return Card(
       color: Colors.white,
       margin: const EdgeInsets.only(bottom: 8),
@@ -27,7 +30,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         title: Text(text, style: const TextStyle(fontSize: 21)),
         trailing: const Icon(Icons.chevron_left, color: Colors.black38),
-        onTap: () => soon(context),
+        onTap: () {
+          if (run != null) {
+            run();
+          } else if (page != null) {
+            Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => page));
+          } else {
+            soon(context);
+          }
+        },
       ),
     );
   }
@@ -53,12 +65,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(14),
         children: [
-          item(Icons.person, const Color(0xFF1E88E5), 'اکاؤنٹ کی معلومات'),
-          item(Icons.notifications, const Color(0xFFE53935), 'نوٹیفکیشنز'),
-          item(Icons.storage, const Color(0xFF43A047), 'ڈیٹا اور اسٹوریج'),
-          item(Icons.lock, const Color(0xFF1E88E5), 'پرائیویسی'),
-          item(Icons.security, const Color(0xFFEF6C00), 'سیکیورٹی'),
-          item(Icons.palette, const Color(0xFF5E35B1), 'ظاہری شکل (تھیم)'),
+          item(Icons.person, const Color(0xFF1E88E5), 'اکاؤنٹ کی معلومات', const AccountPage()),
+          item(Icons.notifications, const Color(0xFFE53935), 'نوٹیفکیشنز', const NotifyPage()),
+          item(Icons.storage, const Color(0xFF43A047), 'مدد', const HelpPage()),
+          item(Icons.lock, const Color(0xFF1E88E5), 'پرائیویسی', const PrivacyPage()),
+          item(Icons.security, const Color(0xFFEF6C00), 'سیکیورٹی (پاسورڈ)', const AccountPage()),
+          item(Icons.text_fields, const Color(0xFF5E35B1), 'لکھائی کا سائز', null,
+              run: () => pickTypeSize(context)),
           Card(
             color: Colors.white,
             margin: const EdgeInsets.only(bottom: 8),
@@ -82,7 +95,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
           ),
-          item(Icons.info, const Color(0xFF1E88E5), 'ایپ کے بارے میں'),
+          item(Icons.info, const Color(0xFF1E88E5), 'ایپ کے بارے میں', const AboutPage()),
         ],
       ),
     );
