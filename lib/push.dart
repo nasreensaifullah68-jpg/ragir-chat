@@ -61,6 +61,31 @@ class PushService {
         .set({'fcm': token}, SetOptions(merge: true));
   }
 
+  // گروپ کے باقی ممبروں کو نوٹیفکیشن (سرور ممبر خود چیک کرتا ہے)
+  static Future<void> notifyGroup(
+      String groupId, String groupName, String body) async {
+    if (pushUrl.isEmpty) return;
+    try {
+      final idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
+      if (idToken == null) return;
+      await http
+          .post(
+            Uri.parse(pushUrl),
+            headers: {
+              'content-type': 'application/json',
+              'authorization': 'Bearer $idToken',
+            },
+            body: jsonEncode({
+              'groupId': groupId,
+              'kind': 'msg',
+              'title': groupName,
+              'body': body,
+            }),
+          )
+          .timeout(const Duration(seconds: 10));
+    } catch (_) {}
+  }
+
   // Tells the server to send a push to another person.
   static Future<void> notify(
       String toUid, String kind, String title, String body) async {
