@@ -7,6 +7,7 @@ import 'chat.dart';
 import 'chat_list.dart';
 import 'contact.dart';
 import 'feed.dart';
+import 'group.dart';
 import 'main.dart';
 import 'pages.dart';
 import 'people.dart';
@@ -214,11 +215,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         if (results.isNotEmpty)
           PeopleResults(docs: results, onTap: openPerson),
         Expanded(
-          child: ChatList(
-            myId: myId,
-            query: isNumber ? '' : search.text.trim(),
-            filter: filter,
-          ),
+          child: filter == 1
+              ? GroupList(
+                  myId: myId,
+                  myName: widget.name,
+                  query: isNumber ? '' : search.text.trim())
+              : ChatList(
+                  myId: myId,
+                  query: isNumber ? '' : search.text.trim(),
+                  filter: filter,
+                ),
         ),
       ],
     );
@@ -295,7 +301,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             drawerItem(Icons.person, 'میری پروفائل', () => setState(() => tab = 3)),
             drawerItem(Icons.person_add_alt_1, 'نیا رابطہ', openContact),
-            drawerItem(Icons.group_add, 'نیا گروپ بنائیں', () => soon(context)),
+            drawerItem(Icons.group_add, 'نیا گروپ بنائیں', () {
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => CreateGroupPage(myName: widget.name)));
+            }),
             drawerItem(Icons.campaign, 'نیا چینل بنائیں', () => setState(() => tab = 1)),
             drawerItem(Icons.qr_code_scanner, 'میرا QR / اسکین کریں', () {
               Navigator.of(context).push(MaterialPageRoute(
