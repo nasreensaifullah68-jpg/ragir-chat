@@ -6,6 +6,9 @@ import 'chat.dart';
 import 'main.dart';
 import 'ui.dart';
 
+// کل نئے پیغام اور کتنے لوگوں کے (چیٹس والے ٹیب کے بیج کے لیے)
+final ValueNotifier<int> unreadTotal = ValueNotifier<int>(0);
+
 class _Row {
   final String id;
   final String otherId;
@@ -125,6 +128,19 @@ class _ChatListState extends State<ChatList> {
           return (tb?.millisecondsSinceEpoch ?? 0)
               .compareTo(ta?.millisecondsSinceEpoch ?? 0);
         });
+        int total = 0;
+        int people = 0;
+        final counts = <String, int>{};
+        for (final r in rows) {
+          counts[r.id] = _unreadOf(r);
+          if (counts[r.id]! > 0) {
+            total += counts[r.id]!;
+            people++;
+          }
+        }
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (unreadTotal.value != total) unreadTotal.value = total;
+        });
         if (rows.isEmpty) {
           if (widget.filter == 3) {
             return note('کوئی پسندیدہ چیٹ نہیں۔\nکسی چیٹ کو دیر تک دبا کر ⭐ لگائیں');
@@ -133,7 +149,7 @@ class _ChatListState extends State<ChatList> {
               ? 'اس نام کی کوئی چیٹ نہیں ملی'
               : 'ابھی کوئی چیٹ نہیں۔\nاوپر کسی کا جی میل لکھ کر تلاش کریں');
         }
-        return ListView.separated(
+        final list = ListView.separated(
           padding: const EdgeInsets.only(bottom: 90),
           itemCount: rows.length,
           separatorBuilder: (_, __) => const Divider(height: 1, indent: 76),
@@ -144,6 +160,7 @@ class _ChatListState extends State<ChatList> {
             final upd = r.d['updatedAt'] as Timestamp?;
             final lr = r.d['lastRead'] as Map<String, dynamic>?;
             final myRead = lr?[widget.myId] as Timestamp?;
+            final cnt = counts[r.id] ?? 0;
             final unread = lastSender != null &&
                 lastSender != widget.myId &&
                 upd != null &&
@@ -186,14 +203,22 @@ class _ChatListState extends State<ChatList> {
                           fontSize: 12,
                           color: unread ? green : Colors.black45)),
                   const SizedBox(height: 6),
-                  unread
+                  cnt > 0
                       ? Container(
-                          width: 16,
-                          height: 16,
-                          decoration: const BoxDecoration(
-                              color: green, shape: BoxShape.circle),
+                          constraints: const BoxConstraints(minWidth: 20),
+                          height: 20,
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                              color: green,
+                              borderRadius: BorderRadius.circular(10)),
+                          child: Text(cnt > 99 ? '99' : '$cnt',
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold)),
                         )
-                      : const SizedBox(height: 16),
+                      : const SizedBox(height: 20),
                 ],
               ),
               onTap: () => Navigator.of(context).push(MaterialPageRoute(
@@ -202,7 +227,41 @@ class _ChatListState extends State<ChatList> {
             );
           },
         );
+        if (total == 0) return list;
+        return Column(children: [
+          Container(
+            width: double.infinity,
+            color: const Color(0xFFD6F5E5),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            child: Text(
+                '$people لوگوں کے ${total > 99 ? 99 : total} نئے پیغام',
+                style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: green)),
+          ),
+          Expanded(child: list),
+        ]);
       },
     );
+  }
+
+  // نئے پیغام گننا: نیا کاؤنٹر، ورنہ پرانا طریقہ (کم از کم 1)
+  int _unreadOf(_Row r) {
+    final u = r.d['unread'];
+    if (u is Map && u[widget.myId] is num) {
+      final n = (u[widget.myId] as num).toInt();
+      if (n > 0) return n;
+    }
+    final lastSender = r.d['lastSenderId'] as String?;
+    final upd = r.d['updatedAt'] as Timestamp?;
+    final lr = r.d['lastRead'] as Map<String, dynamic>?;
+    final myRead = lr?[widget.myId] as Timestamp?;
+    final old = lastSender != null &&
+        lastSender != widget.myId &&
+        upd != null &&
+        (myRead == null ||
+            myRead.millisecondsSinceEpoch < upd.millisecondsSinceEpoch);
+    return old ? 1 : 0;
   }
 }
