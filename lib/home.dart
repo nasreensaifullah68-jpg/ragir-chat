@@ -9,6 +9,7 @@ import 'contact.dart';
 import 'feed.dart';
 import 'admin.dart';
 import 'group.dart';
+import 'invite.dart';
 import 'main.dart';
 import 'pages.dart';
 import 'people.dart';
@@ -61,6 +62,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     setOnline(true);
     startTimer();
+    Future.delayed(const Duration(seconds: 4), () {
+      if (mounted) promptUpdateIfNew(context);
+    });
     checkAdmin().then((v) {
       if (mounted && v) setState(() => isAdminUser = true);
     });
@@ -321,6 +325,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const AdminPage()));
               }),
+            drawerItem(Icons.share, 'دوستوں کو بلائیں', () => inviteFriends(context)),
             drawerItem(Icons.system_update, 'ایپ اپڈیٹ', () {
               Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const UpdatePage()));
