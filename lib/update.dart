@@ -16,6 +16,30 @@ const _apk =
 const _ch = MethodChannel('ragir/update');
 
 // ایپ کے اندر اپڈیٹ: چیک، ڈاؤن لوڈ (فیصد + باقی وقت)، انسٹال
+bool _asked = false;
+
+// ایپ کھلنے پر: نیا ورژن ہو تو نیچے ایک پٹی دکھائیں
+Future<void> promptUpdateIfNew(BuildContext context) async {
+  if (_asked || kBuild == 0) return;
+  _asked = true;
+  try {
+    final r =
+        await http.get(Uri.parse(_api)).timeout(const Duration(seconds: 15));
+    final tag = (jsonDecode(r.body)['tag_name'] as String?) ?? '';
+    final n = int.tryParse(tag.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+    if (n > kBuild && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        duration: const Duration(seconds: 12),
+        content: const Text('نیا ورژن آ گیا ہے'),
+        action: SnackBarAction(
+            label: 'اپڈیٹ',
+            onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const UpdatePage()))),
+      ));
+    }
+  } catch (_) {}
+}
+
 class UpdatePage extends StatefulWidget {
   const UpdatePage({super.key});
 
