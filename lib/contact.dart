@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'main.dart';
+import 'push.dart';
+import 'qr_page.dart';
 import 'ui.dart';
 
 class ContactScreen extends StatefulWidget {
@@ -29,7 +31,7 @@ class _ContactScreenState extends State<ContactScreen> {
     widget.onFind(mail);
   }
 
-  Widget action(IconData icon, Color color, String text) {
+  Widget action(IconData icon, Color color, String text, [VoidCallback? run]) {
     return Card(
       color: const Color(0xFFEAF3FF),
       margin: const EdgeInsets.only(bottom: 10),
@@ -37,7 +39,7 @@ class _ContactScreenState extends State<ContactScreen> {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         leading: Icon(icon, color: color, size: 36),
         title: Text(text, style: const TextStyle(fontSize: 21)),
-        onTap: () => soon(context),
+        onTap: run ?? () => soon(context),
       ),
     );
   }
@@ -104,7 +106,13 @@ class _ContactScreenState extends State<ContactScreen> {
           action(Icons.group_add, const Color(0xFF1E88E5), 'نیا گروپ بنائیں'),
           action(Icons.campaign, const Color(0xFF1E88E5), 'نیا چینل بنائیں'),
           action(Icons.qr_code_scanner, const Color(0xFF1E88E5),
-              'QR کوڈ سے اسکین کریں'),
+              'QR کوڈ سے اسکین کریں', () {
+            Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => QrPage(
+                    myName: PushService.myName.isEmpty
+                        ? 'میں'
+                        : PushService.myName)));
+          }),
           const SizedBox(height: 14),
           const Text('تجویز کردہ دوست',
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
