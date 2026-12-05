@@ -120,6 +120,104 @@ class GroupInfoPage extends StatelessWidget {
     }
   }
 
+  // گروپ کے ایڈمن کو آئی ہوئی رپورٹیں
+  Widget reportsBox(BuildContext context) {
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: ref
+          .collection('reports')
+          .where('status', isEqualTo: 'open')
+          .snapshots(),
+      builder: (context, snap) {
+        final docs = snap.data?.docs ?? [];
+        if (docs.isEmpty) return const SizedBox.shrink();
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+            child: Text('رپورٹیں (${docs.length})',
+                style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.red)),
+          ),
+          for (final d in docs)
+            Card(
+              color: Colors.white,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (d.data()['flag'] == true)
+                        const Text('⚠ مشکوک الفاظ',
+                            style: TextStyle(
+                                color: Colors.red,
+                                fontWeight: FontWeight.bold)),
+                      Text('${d.data()['accusedName'] ?? ''} کے بارے میں',
+                          style: const TextStyle(fontWeight: FontWeight.bold)),
+                      Text('رپورٹ کرنے والا: ${d.data()['reporterName'] ?? ''}'),
+                      if (((d.data()['reason'] as String?) ?? '').isNotEmpty)
+                        Text('وجہ: ${d.data()['reason']}'),
+                      if (((d.data()['text'] as String?) ?? '').isNotEmpty)
+                        Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.only(top: 6),
+                          padding: const EdgeInsets.all(8),
+                          color: const Color(0xFFFFF3E0),
+                          child: Text('${d.data()['text']}',
+                              style: const TextStyle(fontSize: 17)),
+                        ),
+                      if ((d.data()['imageUrl'] as String?) != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Image.network(d.data()['imageUrl'] as String,
+                              height: 140,
+                              errorBuilder: (_, __, ___) =>
+                                  const Text('فوٹو نہیں کھل سکی')),
+                        ),
+                      Wrap(spacing: 4, children: [
+                        TextButton(
+                          onPressed: () async {
+                            try {
+                              await ref
+                                  .collection('messages')
+                                  .doc(d.data()['msgId'] as String)
+                                  .delete();
+                            } catch (_) {}
+                            await d.reference.update({'status': 'deleted'});
+                          },
+                          child: const Text('پیغام حذف'),
+                        ),
+                        TextButton(
+                          onPressed: () async {
+                            try {
+                              final a = d.data()['accused'] as String;
+                              await ref.update({
+                                'members': FieldValue.arrayRemove([a]),
+                                'admins': FieldValue.arrayRemove([a]),
+                              });
+                              await d.reference.update({'status': 'removed'});
+                            } catch (_) {
+                              if (context.mounted) {
+                                showMsg(context, 'نکال نہیں سکے');
+                              }
+                            }
+                          },
+                          child: const Text('گروپ سے نکالیں'),
+                        ),
+                        TextButton(
+                          onPressed: () =>
+                              d.reference.update({'status': 'ignored'}),
+                          child: const Text('رپورٹ ختم'),
+                        ),
+                      ]),
+                    ]),
+              ),
+            ),
+        ]);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final me = FirebaseAuth.instance.currentUser!.uid;
@@ -168,6 +266,7 @@ class GroupInfoPage extends StatelessWidget {
                   ),
                 ]),
               ),
+            if (isAdmin) reportsBox(context),
             if (g['linkOn'] != false)
               ListTile(
                 tileColor: Colors.white,
