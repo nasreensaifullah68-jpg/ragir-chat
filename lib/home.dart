@@ -10,6 +10,7 @@ import 'feed.dart';
 import 'main.dart';
 import 'pages.dart';
 import 'people.dart';
+import 'qr_page.dart';
 import 'me.dart';
 import 'settings.dart';
 import 'status.dart';
@@ -296,7 +297,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             drawerItem(Icons.person_add_alt_1, 'نیا رابطہ', openContact),
             drawerItem(Icons.group_add, 'نیا گروپ بنائیں', () => soon(context)),
             drawerItem(Icons.campaign, 'نیا چینل بنائیں', () => setState(() => tab = 1)),
-            drawerItem(Icons.qr_code_scanner, 'QR کوڈ سے اسکین کریں', () => soon(context)),
+            drawerItem(Icons.qr_code_scanner, 'میرا QR / اسکین کریں', () {
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => QrPage(myName: widget.name)));
+            }),
             drawerItem(Icons.settings, 'سیٹنگز', openSettings),
             drawerItem(Icons.dark_mode, 'ڈارک موڈ', () => soon(context)),
             drawerItem(Icons.info, 'ایپ کے بارے میں', () {
