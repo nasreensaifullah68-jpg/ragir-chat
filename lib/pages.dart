@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'main.dart';
+import 'keys.dart';
 import 'phone_card.dart';
 import 'policy.dart';
 import 'privacy_pick.dart';
@@ -113,6 +114,50 @@ class _AccountPageState extends State<AccountPage> {
     if (mounted) setState(() => busy = false);
   }
 
+  Future<void> deleteAccount() async {
+    final u = FirebaseAuth.instance.currentUser;
+    if (u == null) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('اکاؤنٹ ہمیشہ کے لیے حذف کریں؟'),
+        content: const Text(
+            'آپ کا پروفائل اور نمبر ہٹ جائے گا اور یہ واپس نہیں آئے گا۔ آپ کے بھیجے پیغام دوسرے کے پاس رہ سکتے ہیں۔'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('نہیں')),
+          TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('ہاں، حذف کریں',
+                  style: TextStyle(color: Colors.red))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    setState(() => busy = true);
+    try {
+      final t = await u.getIdTokenResult();
+      final at = t.authTime;
+      if (at == null || DateTime.now().difference(at).inMinutes > 4) {
+        if (mounted) {
+          showMsg(context,
+              'سلامتی کے لیے پہلے لاگ آؤٹ کر کے دوبارہ لاگ اِن کریں، پھر فوراً حذف کریں');
+        }
+      } else {
+        final db = FirebaseFirestore.instance;
+        final doc = await db.collection('users').doc(u.uid).get();
+        final ph = phoneKey((doc.data()?['phone'] as String?) ?? '');
+        if (ph.isNotEmpty) await db.collection('phones').doc(ph).delete();
+        await db.collection('users').doc(u.uid).delete();
+        await u.delete();
+      }
+    } catch (e) {
+      if (mounted) showMsg(context, 'خرابی: $e');
+    }
+    if (mounted) setState(() => busy = false);
+  }
+
   Future<void> resetPass() async {
     final mail = FirebaseAuth.instance.currentUser?.email;
     if (mail == null) return;
@@ -169,6 +214,30 @@ class _AccountPageState extends State<AccountPage> {
             style: TextStyle(fontSize: 16, color: Colors.black54)),
         const SizedBox(height: 10),
         _btn('پاسورڈ بدلنے کا لنک بھیجیں', Icons.mail, resetPass),
+      ]),
+      _card([
+        const Text('اکاؤنٹ حذف کریں',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 6),
+        const Text('یہ ہمیشہ کے لیے ہوتا ہے۔',
+            style: TextStyle(fontSize: 16, color: Colors.black54)),
+        const SizedBox(height: 10),
+        SizedBox(
+          width: double.infinity,
+          height: 48,
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.red,
+              side: const BorderSide(color: Colors.red),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14)),
+            ),
+            onPressed: busy ? null : deleteAccount,
+            icon: const Icon(Icons.delete_forever),
+            label: const Text('اکاؤنٹ حذف کریں',
+                style: TextStyle(fontSize: 18)),
+          ),
+        ),
       ]),
     ]);
   }
