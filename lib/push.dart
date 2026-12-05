@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 // Server link goes here later (full link ending with /api/notify).
 // While this is empty, no push is sent and nothing else changes.
@@ -28,12 +30,27 @@ class PushService {
       } catch (_) {}
       final m = FirebaseMessaging.instance;
       await m.requestPermission();
+      await _askBattery();
       final t = await m.getToken();
       if (t != null) await _save(user.uid, t);
       m.onTokenRefresh.listen((n) {
         final u = FirebaseAuth.instance.currentUser;
         if (u != null) _save(u.uid, n);
       });
+    } catch (_) {}
+  }
+
+  // بیٹری آپٹمائزیشن بند کرنے کی اجازت (Allow دبانے سے خود ہو جاتی ہے)
+  static Future<void> _askBattery() async {
+    try {
+      const ch = MethodChannel('ragir/battery');
+      final ok = await ch.invokeMethod<bool>('isIgnoring') ?? true;
+      if (ok) return;
+      final sp = await SharedPreferences.getInstance();
+      final n = sp.getInt('battAsk') ?? 0;
+      if (n >= 3) return;
+      await sp.setInt('battAsk', n + 1);
+      await ch.invokeMethod('request');
     } catch (_) {}
   }
 
