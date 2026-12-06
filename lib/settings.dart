@@ -5,6 +5,7 @@ import 'fontpref.dart';
 import 'main.dart';
 import 'pages.dart';
 import 'stars.dart';
+import 'uiscale.dart';
 import 'ui.dart';
 import 'update.dart';
 
@@ -74,6 +75,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           item(Icons.storage, const Color(0xFF43A047), 'مدد', const HelpPage()),
           item(Icons.lock, const Color(0xFF1E88E5), 'پرائیویسی', const PrivacyPage()),
           item(Icons.security, const Color(0xFFEF6C00), 'سیکیورٹی (پاسورڈ)', const AccountPage()),
+          item(Icons.format_size, const Color(0xFF00897B), 'ایپ کا سائز (چھوٹا/بڑا)', null,
+              run: () => pickUiScale(context)),
           item(Icons.text_fields, const Color(0xFF5E35B1), 'لکھائی کا سائز', null,
               run: () => pickTypeSize(context)),
           Card(

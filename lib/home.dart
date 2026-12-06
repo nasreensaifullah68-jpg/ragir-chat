@@ -8,6 +8,7 @@ import 'chat_list.dart';
 import 'darkpref.dart';
 import 'contact.dart';
 import 'easy_home.dart';
+import 'uiscale.dart';
 import 'feed.dart';
 import 'admin.dart';
 import 'group.dart';
@@ -327,6 +328,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const AdminPage()));
               }),
+            drawerItem(Icons.format_size, 'ایپ کا سائز', () {
+              Navigator.of(context).pop();
+              pickUiScale(context);
+            }),
             drawerItem(Icons.accessibility_new, 'آسان موڈ (بڑے بٹن)', () {
               Navigator.of(context).pop();
               Navigator.of(context).push(
