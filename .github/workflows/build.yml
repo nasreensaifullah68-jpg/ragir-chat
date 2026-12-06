@@ -126,8 +126,9 @@ jobs:
                                   val st = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
                                   val done = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
                                   val total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
+                                  val rs = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON))
                                   c.close()
-                                  result.success(listOf(st.toLong(), done, total))
+                                  result.success(listOf(st.toLong(), done, total, rs.toLong()))
                               } else {
                                   result.success(listOf(16L, 0L, 0L))
                               }
