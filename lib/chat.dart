@@ -15,7 +15,10 @@ import 'chat_search.dart';
 import 'photo.dart';
 import 'push.dart';
 import 'report.dart';
+import 'media_page.dart';
 import 'react.dart';
+import 'stars.dart';
+import 'wallpaper.dart';
 import 'ui.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -35,6 +38,31 @@ class _ChatScreenState extends State<ChatScreen> {
   bool uploading = false;
   bool recording = false;
   bool hasText = false;
+  Map<String, dynamic>? replyTo;
+  Timestamp? _tpAt;
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _sub;
+  DateTime _typedAt = DateTime(2000);
+
+  bool get otherTyping =>
+      _tpAt != null && DateTime.now().difference(_tpAt!.toDate()).inSeconds.abs() < 8;
+
+  String _preview(Map<String, dynamic> m) {
+    final t = (m['text'] as String?) ?? '';
+    if (t.isNotEmpty) return t.length > 80 ? '${t.substring(0, 80)}...' : t;
+    if (m['imageUrl'] != null) return '📷 فوٹو';
+    if (m['audioUrl'] != null) return '🎤 آواز';
+    return 'پیغام';
+  }
+
+  // جواب کے ساتھ بھیجنے والا ڈیٹا
+  Map<String, dynamic> _wr(Map<String, dynamic> d) {
+    final r = replyTo;
+    if (r != null) {
+      replyTo = null;
+      return {...d, 'reply': r};
+    }
+    return d;
+  }
 
   DocumentReference<Map<String, dynamic>> get chatRef =>
       FirebaseFirestore.instance.collection('chats').doc(widget.chatId);
@@ -52,11 +80,27 @@ class _ChatScreenState extends State<ChatScreen> {
     super.initState();
     loadTypeSize();
     typeSize.addListener(_sz);
+    loadWallpaper();
+    chatBg.addListener(_sz);
+    _sub = chatRef.snapshots().listen((s) {
+      final tp = (s.data()?['typing'] as Map?)?[otherId];
+      final ts = tp is Timestamp ? tp : null;
+      if (ts?.millisecondsSinceEpoch != _tpAt?.millisecondsSinceEpoch &&
+          mounted) {
+        setState(() => _tpAt = ts);
+      }
+    }, onError: (_) {});
     controller.addListener(() {
       final h = controller.text.trim().isNotEmpty;
       if (h != hasText && mounted) setState(() => hasText = h);
+      if (h && DateTime.now().difference(_typedAt).inSeconds >= 3) {
+        _typedAt = DateTime.now();
+        chatRef
+            .update({'typing.${me.uid}': FieldValue.serverTimestamp()})
+            .catchError((_) {});
+      }
     });
-    tick = Timer.periodic(const Duration(seconds: 30), (_) {
+    tick = Timer.periodic(const Duration(seconds: 4), (_) {
       if (mounted) setState(() {});
     });
   }
@@ -64,6 +108,8 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void dispose() {
     typeSize.removeListener(_sz);
+    chatBg.removeListener(_sz);
+    _sub?.cancel();
     tick?.cancel();
     controller.dispose();
     super.dispose();
@@ -94,7 +140,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (text.isEmpty) return;
     controller.clear();
     try {
-      await postMsg(chatRef, me.uid, {'text': text}, text);
+      await postMsg(chatRef, me.uid, _wr({'text': text}), text);
       PushService.notify(otherId, 'msg', 'نیا پیغام', text);
     } catch (e) {
       if (mounted) showMsg(context, 'خرابی: $e');
@@ -109,7 +155,7 @@ class _ChatScreenState extends State<ChatScreen> {
       final url = await pickAndUploadFrom(source);
       if (url != null) {
         await postMsg(chatRef, me.uid,
-            {'imageUrl': url, 'photoMode': mode}, '📷 فوٹو');
+            _wr({'imageUrl': url, 'photoMode': mode}), '📷 فوٹو');
         PushService.notify(otherId, 'msg', 'نیا پیغام', '📷 فوٹو');
       }
     });
@@ -121,7 +167,7 @@ class _ChatScreenState extends State<ChatScreen> {
       final url = await uploadAudio(path);
       if (url != null) {
         await postMsg(chatRef, me.uid,
-            {'audioUrl': url, 'audioSecs': secs}, '🎤 آواز');
+            _wr({'audioUrl': url, 'audioSecs': secs}), '🎤 آواز');
         PushService.notify(otherId, 'msg', 'نیا پیغام', '🎤 آواز');
       }
     });
@@ -130,7 +176,7 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: softBg,
+      backgroundColor: chatBg.value,
       appBar: AppBar(
         title: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
           stream: FirebaseFirestore.instance
@@ -138,7 +184,8 @@ class _ChatScreenState extends State<ChatScreen> {
               .doc(otherId)
               .snapshots(),
           builder: (context, s) {
-            final status = lastSeenText(s.data?.data());
+            final status =
+                otherTyping ? 'ٹائپ کر رہا ہے...' : lastSeenText(s.data?.data());
             return Row(
               children: [
                 UserAvatar(uid: otherId, name: widget.otherName, radius: 18),
@@ -190,6 +237,35 @@ class _ChatScreenState extends State<ChatScreen> {
                       onTap: () {
                         Navigator.pop(context);
                         pickTypeSize(context);
+                      },
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.photo_library, color: green),
+                      title: const Text('فوٹو اور آوازیں',
+                          style: TextStyle(fontSize: 19)),
+                      onTap: () {
+                        Navigator.pop(context);
+                        Navigator.of(context).push(MaterialPageRoute(
+                            builder: (_) => MediaPage(chatId: widget.chatId)));
+                      },
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.star, color: green),
+                      title: const Text('تارا لگے پیغام',
+                          style: TextStyle(fontSize: 19)),
+                      onTap: () {
+                        Navigator.pop(context);
+                        Navigator.of(context).push(MaterialPageRoute(
+                            builder: (_) => const StarsPage()));
+                      },
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.palette, color: green),
+                      title: const Text('چیٹ کا رنگ',
+                          style: TextStyle(fontSize: 19)),
+                      onTap: () {
+                        Navigator.pop(context);
+                        pickWallpaper(context);
                       },
                     ),
                     ListTile(
@@ -284,7 +360,23 @@ class _ChatScreenState extends State<ChatScreen> {
                             otherRead.millisecondsSinceEpoch >=
                                 ts.millisecondsSinceEpoch;
                         return GestureDetector(
+                          onHorizontalDragEnd: (d) {
+                            if ((d.primaryVelocity ?? 0).abs() > 350) {
+                              setState(() => replyTo = {
+                                    'text': _preview(m),
+                                    'name': mine ? 'آپ' : widget.otherName
+                                  });
+                            }
+                          },
                           onLongPress: () => showReactSheet(context,
+                              onStar: ((m['text'] as String?) ?? '').isEmpty
+                                  ? null
+                                  : () {
+                                      addStar(
+                                          mine ? 'آپ' : widget.otherName,
+                                          m['text'] as String);
+                                      showMsg(context, 'تارا لگ گیا');
+                                    },
                               ref: docs[i].reference,
                               mine: mine,
                               onReport: mine
@@ -316,6 +408,32 @@ class _ChatScreenState extends State<ChatScreen> {
               },
             ),
           ),
+          if (replyTo != null)
+            Container(
+              width: double.infinity,
+              color: const Color(0xFFE8F5E9),
+              padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+              child: Row(children: [
+                const Icon(Icons.reply, color: green, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${replyTo!['name']}',
+                            style: const TextStyle(
+                                color: green,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13)),
+                        Text('${replyTo!['text']}',
+                            maxLines: 1, overflow: TextOverflow.ellipsis),
+                      ]),
+                ),
+                IconButton(
+                    icon: const Icon(Icons.close, size: 20),
+                    onPressed: () => setState(() => replyTo = null)),
+              ]),
+            ),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(8),

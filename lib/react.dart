@@ -61,6 +61,7 @@ Future<void> showReactSheet(
   required String? current,
   String? text,
   VoidCallback? onReport,
+  VoidCallback? onStar,
 }) {
   return showModalBottomSheet(
     context: context,
@@ -113,6 +114,15 @@ Future<void> showReactSheet(
               onTap: () {
                 Navigator.pop(ctx);
                 setReaction(context, ref, null);
+              },
+            ),
+          if (onStar != null)
+            ListTile(
+              leading: const Icon(Icons.star, color: Color(0xFFFFB300)),
+              title: const Text('تارا لگائیں', style: TextStyle(fontSize: 19)),
+              onTap: () {
+                Navigator.pop(ctx);
+                onStar();
               },
             ),
           if (onReport != null)

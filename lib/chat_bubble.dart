@@ -55,6 +55,31 @@ class MsgBubble extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (m['reply'] is Map)
+            Container(
+              margin: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                  color: mine ? Colors.white24 : const Color(0xFFE8F5E9),
+                  borderRadius: BorderRadius.circular(8),
+                  border: const BorderDirectional(
+                      start: BorderSide(color: Color(0xFF80CBC4), width: 3))),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${(m['reply'] as Map)['name'] ?? ''}',
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: mine ? Colors.white : green)),
+                    Text('${(m['reply'] as Map)['text'] ?? ''}',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 14,
+                            color: mine ? Colors.white70 : Colors.black54)),
+                  ]),
+            ),
           if (m['imageUrl'] != null ||
               m['viewed'] == true)
             PhotoBubble(

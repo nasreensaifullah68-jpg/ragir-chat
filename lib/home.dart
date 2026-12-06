@@ -7,6 +7,7 @@ import 'chat.dart';
 import 'chat_list.dart';
 import 'darkpref.dart';
 import 'contact.dart';
+import 'easy_home.dart';
 import 'feed.dart';
 import 'admin.dart';
 import 'group.dart';
@@ -326,6 +327,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const AdminPage()));
               }),
+            drawerItem(Icons.accessibility_new, 'آسان موڈ (بڑے بٹن)', () {
+              Navigator.of(context).pop();
+              Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const EasyHome()));
+            }),
             drawerItem(Icons.share, 'دوستوں کو بلائیں', () => inviteFriends(context)),
             drawerItem(Icons.system_update, 'ایپ اپڈیٹ', () {
               Navigator.of(context).push(

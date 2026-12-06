@@ -4,6 +4,7 @@ import 'darkpref.dart';
 import 'fontpref.dart';
 import 'main.dart';
 import 'pages.dart';
+import 'stars.dart';
 import 'ui.dart';
 import 'update.dart';
 
@@ -98,6 +99,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
           ),
+          item(Icons.star, const Color(0xFFFFB300), 'تارا لگے پیغام', const StarsPage()),
           item(Icons.edit_note, const Color(0xFF8E24AA), 'میرا حال (بایو)', const BioPage()),
           item(Icons.system_update, const Color(0xFF00897B), 'ایپ اپڈیٹ', const UpdatePage()),
           item(Icons.info, const Color(0xFF1E88E5), 'ایپ کے بارے میں', const AboutPage()),
