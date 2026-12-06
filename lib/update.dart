@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
 import 'main.dart';
 
 // بلڈ نمبر: بلڈ کرتے وقت خود بھر جاتا ہے (--dart-define=BUILD=...)
@@ -52,6 +53,7 @@ class _UpdatePageState extends State<UpdatePage> {
   bool checking = false;
   bool downloading = false;
   bool readyInstall = false;
+  bool failed = false;
   String info = '';
   double pct = 0;
   String eta = '';
@@ -107,6 +109,7 @@ class _UpdatePageState extends State<UpdatePage> {
       lastAt = DateTime.now();
       speed = 0;
       setState(() {
+        failed = false;
         downloading = true;
         readyInstall = false;
         pct = 0;
@@ -116,7 +119,22 @@ class _UpdatePageState extends State<UpdatePage> {
       timer?.cancel();
       timer = Timer.periodic(const Duration(milliseconds: 800), (_) => poll());
     } catch (e) {
-      if (mounted) showMsg(context, 'ڈاؤن لوڈ شروع نہیں ہو سکا');
+      final m = e.toString();
+      if (mounted) {
+        setState(() {
+          failed = true;
+          info = 'ڈاؤن لوڈ شروع نہیں ہو سکا: ${m.length > 90 ? m.substring(0, 90) : m}';
+        });
+      }
+    }
+  }
+
+  // اگر ایپ خود ڈاؤن لوڈ نہ کر سکے تو براؤزر سے APK کھول دیں
+  Future<void> viaBrowser() async {
+    try {
+      await launchUrl(Uri.parse(_apk), mode: LaunchMode.externalApplication);
+    } catch (_) {
+      if (mounted) showMsg(context, 'براؤزر نہیں کھل سکا');
     }
   }
 
@@ -146,9 +164,11 @@ class _UpdatePageState extends State<UpdatePage> {
         install();
       } else if (st == 16) {
         timer?.cancel();
+        final why = r.length > 3 ? (r[3] as num).toInt() : 0;
         setState(() {
           downloading = false;
-          info = 'ڈاؤن لوڈ رک گیا، دوبارہ کوشش کریں';
+          failed = true;
+          info = 'ڈاؤن لوڈ رک گیا (کوڈ $why)، دوبارہ کوشش کریں';
         });
       } else {
         setState(() {
@@ -231,6 +251,12 @@ class _UpdatePageState extends State<UpdatePage> {
               label: const Text('انسٹال کریں', style: TextStyle(fontSize: 19)),
             )
           else ...[
+            if (failed)
+              OutlinedButton.icon(
+                onPressed: viaBrowser,
+                icon: const Icon(Icons.open_in_browser),
+                label: const Text('براؤزر سے ڈاؤن لوڈ کریں'),
+              ),
             if (!checking && latest > 0 && (hasNew || kBuild == 0))
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
