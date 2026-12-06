@@ -9,6 +9,7 @@ import 'main.dart';
 import 'media.dart';
 import 'photo.dart';
 import 'vid.dart';
+import 'darkpref.dart';
 
 const statusColors = [
   Color(0xFF0F8A5F),
@@ -228,12 +229,12 @@ class _StatusCardState extends State<StatusCard> {
               onTap: () => showPhoto(context, img, true),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.network(img,
+                child: NoInvert(child: Image.network(img,
                     width: double.infinity,
                     fit: BoxFit.cover,
                     errorBuilder: (c, e, s) => const SizedBox(
                         height: 80,
-                        child: Center(child: Icon(Icons.broken_image)))),
+                        child: Center(child: Icon(Icons.broken_image))))),
               ),
             ),
           if (vid != null) VideoPost(url: vid),

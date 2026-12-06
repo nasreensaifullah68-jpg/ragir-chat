@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:video_player/video_player.dart';
 import 'cloud.dart';
 import 'main.dart';
+import 'darkpref.dart';
 
 Future<String?> pickAndUploadVideo() async {
   final x = await ImagePicker().pickVideo(source: ImageSource.gallery);
@@ -96,7 +97,7 @@ class _VideoPostState extends State<VideoPost> {
             children: [
               AspectRatio(
                 aspectRatio: ctl.value.aspectRatio,
-                child: VideoPlayer(ctl),
+                child: NoInvert(child: VideoPlayer(ctl)),
               ),
               if (!ctl.value.isPlaying)
                 const Icon(Icons.play_circle_fill,

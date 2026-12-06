@@ -6,6 +6,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'main.dart';
 import 'people.dart';
+import 'darkpref.dart';
 
 const _prefix = 'ragir:';
 
@@ -74,10 +75,10 @@ class _QrPageState extends State<QrPage> {
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: green, width: 2)),
-        child: QrImageView(
+        child: NoInvert(child: QrImageView(
             data: myCode,
             size: 210,
-            backgroundColor: Colors.white),
+            backgroundColor: Colors.white)),
       ),
       const SizedBox(height: 10),
       Text(widget.myName,
@@ -103,7 +104,7 @@ class _QrPageState extends State<QrPage> {
         borderRadius: BorderRadius.circular(16),
         child: SizedBox(
           height: 300,
-          child: MobileScanner(
+          child: NoInvert(child: MobileScanner(
             onDetect: (capture) {
               for (final b in capture.barcodes) {
                 final v = b.rawValue;
@@ -120,7 +121,7 @@ class _QrPageState extends State<QrPage> {
                   'کیمرہ نہیں کھل سکا۔ سیٹنگ میں کیمرے کی اجازت دیں',
                   textAlign: TextAlign.center),
             )),
-          ),
+          )),
         ),
       ),
       const SizedBox(height: 8),

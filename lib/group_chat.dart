@@ -9,6 +9,7 @@ import 'main.dart';
 import 'media.dart';
 import 'push.dart';
 import 'report.dart';
+import 'darkpref.dart';
 
 // گالی وغیرہ کی سادہ پہچان (اصل فیصلہ ایڈمن کرتا ہے)
 const _badWords = [
@@ -319,7 +320,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                                   GestureDetector(
                                     onTap: () => Navigator.of(context).push(
                                         MaterialPageRoute(
-                                            builder: (_) => Scaffold(
+                                            builder: (_) => NoInvert(child: Scaffold(
                                                   backgroundColor: Colors.black,
                                                   appBar: AppBar(
                                                       backgroundColor:
@@ -328,18 +329,18 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                                                           Colors.white),
                                                   body: Center(
                                                       child: InteractiveViewer(
-                                                          child: Image.network(
+                                                          child: NoInvert(child: Image.network(
                                                               m['imageUrl']
-                                                                  as String))),
-                                                ))),
+                                                                  as String)))),
+                                                )))),
                                     child: ClipRRect(
                                       borderRadius: BorderRadius.circular(8),
-                                      child: Image.network(
+                                      child: NoInvert(child: Image.network(
                                           m['imageUrl'] as String,
                                           width: 220,
                                           fit: BoxFit.cover,
                                           errorBuilder: (_, __, ___) =>
-                                              const Text('فوٹو نہیں کھل سکی')),
+                                              const Text('فوٹو نہیں کھل سکی'))),
                                     ),
                                   ),
                                 if ((m['audioUrl'] as String?) != null)

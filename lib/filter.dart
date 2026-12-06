@@ -11,6 +11,7 @@ import 'package:http/http.dart' as http;
 import 'cloud.dart';
 import 'look.dart';
 import 'main.dart';
+import 'darkpref.dart';
 
 final GlobalKey<NavigatorState> navKey = GlobalKey<NavigatorState>();
 
@@ -183,7 +184,7 @@ class _FilterScreenState extends State<FilterScreen> {
   Widget build(BuildContext context) {
     final b = bytes;
     final cur = current;
-    return Scaffold(
+    return NoInvert(child: Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
         backgroundColor: Colors.black,
@@ -238,11 +239,11 @@ class _FilterScreenState extends State<FilterScreen> {
                                   borderRadius: BorderRadius.circular(8),
                                   child: ColorFiltered(
                                     colorFilter: ColorFilter.matrix(f.m),
-                                    child: Image.memory(b,
+                                    child: NoInvert(child: Image.memory(b,
                                         width: 64,
                                         height: 64,
                                         cacheWidth: 150,
-                                        fit: BoxFit.cover),
+                                        fit: BoxFit.cover)),
                                   ),
                                 ),
                               ),
@@ -282,6 +283,6 @@ class _FilterScreenState extends State<FilterScreen> {
                 ),
               ],
             ),
-    );
+    ));
   }
 }

@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'main.dart';
+import 'darkpref.dart';
 
 // گروپ کی معلومات: ممبر، شامل کرنا، چھوڑنا، لنک، ایڈمن کی ترتیبیں
 class GroupInfoPage extends StatelessWidget {
@@ -169,10 +170,10 @@ class GroupInfoPage extends StatelessWidget {
                       if ((d.data()['imageUrl'] as String?) != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 6),
-                          child: Image.network(d.data()['imageUrl'] as String,
+                          child: NoInvert(child: Image.network(d.data()['imageUrl'] as String,
                               height: 140,
                               errorBuilder: (_, __, ___) =>
-                                  const Text('فوٹو نہیں کھل سکی')),
+                                  const Text('فوٹو نہیں کھل سکی'))),
                         ),
                       Wrap(spacing: 4, children: [
                         TextButton(

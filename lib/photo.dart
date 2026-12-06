@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:gal/gal.dart';
 import 'package:http/http.dart' as http;
 import 'main.dart';
+import 'darkpref.dart';
 
 Future<String?> choosePhotoMode(BuildContext context) {
   Widget opt(BuildContext ctx, IconData icon, String text, String value) {
@@ -54,14 +55,14 @@ Future<void> savePhoto(BuildContext context, String url) async {
 Future<void> showPhoto(BuildContext context, String url, bool canSave) {
   return showDialog(
     context: context,
-    builder: (ctx) => Dialog.fullscreen(
+    builder: (ctx) => NoInvert(child: Dialog.fullscreen(
       backgroundColor: Colors.black,
       child: SafeArea(
         child: Column(
           children: [
             Expanded(
               child: InteractiveViewer(
-                child: Center(child: Image.network(url)),
+                child: Center(child: NoInvert(child: Image.network(url))),
               ),
             ),
             Padding(
@@ -89,7 +90,7 @@ Future<void> showPhoto(BuildContext context, String url, bool canSave) {
           ],
         ),
       ),
-    ),
+    )),
   );
 }
 
@@ -152,7 +153,7 @@ class PhotoBubble extends StatelessWidget {
         onTap: () => showPhoto(context, u, mode == 'save' || mine),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(10),
-          child: Image.network(
+          child: NoInvert(child: Image.network(
             u,
             width: 220,
             fit: BoxFit.cover,
@@ -166,7 +167,7 @@ class PhotoBubble extends StatelessWidget {
                 width: 220,
                 height: 80,
                 child: Center(child: Icon(Icons.broken_image))),
-          ),
+          )),
         ),
       ),
     );

@@ -10,6 +10,7 @@ import 'package:record/record.dart'
     show AudioEncoder, AudioRecorder, RecordConfig;
 import 'cloud.dart';
 import 'main.dart';
+import 'darkpref.dart';
 
 String lastSeenText(Map<String, dynamic>? u) {
   if (u == null) return '';
@@ -48,11 +49,11 @@ class ImageBubble extends StatelessWidget {
   void open(BuildContext context) {
     showDialog(
       context: context,
-      builder: (ctx) => Dialog(
+      builder: (ctx) => NoInvert(child: Dialog(
         backgroundColor: Colors.black,
         insetPadding: EdgeInsets.zero,
-        child: InteractiveViewer(child: Image.network(url)),
-      ),
+        child: InteractiveViewer(child: NoInvert(child: Image.network(url))),
+      )),
     );
   }
 
@@ -64,7 +65,7 @@ class ImageBubble extends StatelessWidget {
         onTap: () => open(context),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(10),
-          child: Image.network(
+          child: NoInvert(child: Image.network(
             url,
             width: 220,
             fit: BoxFit.cover,
@@ -78,7 +79,7 @@ class ImageBubble extends StatelessWidget {
                 width: 220,
                 height: 80,
                 child: Center(child: Icon(Icons.broken_image))),
-          ),
+          )),
         ),
       ),
     );

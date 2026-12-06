@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'main.dart';
+import 'darkpref.dart';
 
 class UserAvatar extends StatelessWidget {
   final String uid;
@@ -26,7 +27,7 @@ class UserAvatar extends StatelessWidget {
             img = MemoryImage(base64Decode(photo));
           } catch (_) {}
         }
-        return CircleAvatar(
+        return NoInvert(child: CircleAvatar(
           radius: radius,
           backgroundColor: green,
           backgroundImage: img,
@@ -34,7 +35,7 @@ class UserAvatar extends StatelessWidget {
               ? Text(letter,
                   style: TextStyle(color: Colors.white, fontSize: radius * 0.85))
               : null,
-        );
+        ));
       },
     );
   }

@@ -7,6 +7,7 @@ import 'fontpref.dart';
 import 'main.dart';
 import 'post_actions.dart';
 import 'ui.dart';
+import 'darkpref.dart';
 
 String _when(Timestamp? t) {
   if (t == null) return '';
@@ -208,7 +209,7 @@ class PostCard extends StatelessWidget {
               ),
             ),
           if (img != null && img.isNotEmpty)
-            Image.network(
+            NoInvert(child: Image.network(
               img,
               width: double.infinity,
               fit: BoxFit.cover,
@@ -219,7 +220,7 @@ class PostCard extends StatelessWidget {
                       child: Center(child: CircularProgressIndicator())),
               errorBuilder: (c, e, s) => const SizedBox(
                   height: 80, child: Center(child: Text('تصویر نہیں کھلی'))),
-            ),
+            )),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
             child: Row(
@@ -340,7 +341,7 @@ class _NewFeedPostState extends State<NewFeedPost> {
           if (img != null)
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: Image.network(img!, height: 220, fit: BoxFit.cover),
+              child: NoInvert(child: Image.network(img!, height: 220, fit: BoxFit.cover)),
             ),
           const SizedBox(height: 8),
           OutlinedButton.icon(

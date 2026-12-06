@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'camera.dart';
 import 'main.dart';
 import 'vid.dart';
+import 'darkpref.dart';
 
 class NewPostScreen extends StatefulWidget {
   final String channelId;
@@ -135,7 +136,7 @@ class _NewPostScreenState extends State<NewPostScreen> {
               padding: const EdgeInsets.only(top: 12),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.network(imageUrl!, height: 180, fit: BoxFit.cover),
+                child: NoInvert(child: Image.network(imageUrl!, height: 180, fit: BoxFit.cover)),
               ),
             ),
           if (videoUrl != null)

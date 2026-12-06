@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'filter.dart';
 import 'look.dart';
 import 'main.dart';
+import 'darkpref.dart';
 
 class LiveCameraScreen extends StatefulWidget {
   final bool hd;
@@ -175,7 +176,7 @@ class _LiveCameraScreenState extends State<LiveCameraScreen>
       child: Center(
         child: ColorFiltered(
           colorFilter: ColorFilter.matrix(photoFilters[sel].m),
-          child: CameraPreview(c),
+          child: NoInvert(child: CameraPreview(c)),
         ),
       ),
     );
@@ -209,7 +210,7 @@ class _LiveCameraScreenState extends State<LiveCameraScreen>
   @override
   Widget build(BuildContext context) {
     final canExp = expMax > expMin;
-    return Scaffold(
+    return NoInvert(child: Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
         child: Column(
@@ -290,6 +291,6 @@ class _LiveCameraScreenState extends State<LiveCameraScreen>
           ],
         ),
       ),
-    );
+    ));
   }
 }

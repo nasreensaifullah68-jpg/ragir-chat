@@ -6,6 +6,7 @@ import 'new_post.dart';
 import 'post_actions.dart';
 import 'photo.dart';
 import 'vid.dart';
+import 'darkpref.dart';
 
 class ChannelPage extends StatelessWidget {
   final String channelId;
@@ -191,14 +192,14 @@ class ChannelPage extends StatelessWidget {
                 onTap: () => showPhoto(context, img, true),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(10),
-                  child: Image.network(
+                  child: NoInvert(child: Image.network(
                     img,
                     width: double.infinity,
                     fit: BoxFit.cover,
                     errorBuilder: (c, e, st) => const SizedBox(
                         height: 80,
                         child: Center(child: Icon(Icons.broken_image))),
-                  ),
+                  )),
                 ),
               ),
             if (vid != null) VideoPost(url: vid),

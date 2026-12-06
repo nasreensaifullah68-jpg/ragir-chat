@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'call_ui.dart';
+import 'darkpref.dart';
 import 'filter.dart';
 import 'firebase_options.dart';
 import 'home.dart';
@@ -20,6 +21,7 @@ const softBg = Color(0xFFF4FBF7);
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: firebaseOptions);
+  await loadDark();
   runApp(const RagirChatApp());
 }
 
@@ -34,7 +36,7 @@ class RagirChatApp extends StatelessWidget {
       title: 'رَاگیر چیٹ',
       builder: (context, child) => Directionality(
           textDirection: TextDirection.rtl,
-          child: CallOverlay(child: child!)),
+          child: CallOverlay(child: DarkWrap(child: child!))),
       theme: ThemeData(
         useMaterial3: true,
         colorSchemeSeed: green,

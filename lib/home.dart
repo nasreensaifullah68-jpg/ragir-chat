@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'channels.dart';
 import 'chat.dart';
 import 'chat_list.dart';
+import 'darkpref.dart';
 import 'contact.dart';
 import 'feed.dart';
 import 'admin.dart';
@@ -331,7 +332,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   MaterialPageRoute(builder: (_) => const UpdatePage()));
             }),
             drawerItem(Icons.settings, 'سیٹنگز', openSettings),
-            drawerItem(Icons.dark_mode, 'ڈارک موڈ', () => soon(context)),
+            drawerItem(Icons.dark_mode, darkMode.value ? 'لائٹ موڈ' : 'ڈارک موڈ', () {
+              Navigator.of(context).pop();
+              setDark(!darkMode.value);
+            }),
             drawerItem(Icons.info, 'ایپ کے بارے میں', () {
               Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const AboutPage()));

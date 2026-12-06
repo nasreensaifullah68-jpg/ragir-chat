@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'bio.dart';
+import 'darkpref.dart';
 import 'fontpref.dart';
 import 'main.dart';
 import 'pages.dart';
@@ -90,10 +91,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const Icon(Icons.dark_mode, color: Colors.white, size: 28),
               ),
               title: const Text('ڈارک موڈ', style: TextStyle(fontSize: 21)),
-              value: dark,
+              value: darkMode.value,
               onChanged: (v) {
-                setState(() => dark = false);
-                soon(context);
+                setDark(v);
+                setState(() {});
               },
             ),
           ),
